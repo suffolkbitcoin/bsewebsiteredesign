@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events | BSEBTC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#FFFFFF}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 48px 40px;color:#14110F;font-family:Inter,sans-serif;display:flex;flex-direction:column;gap:28px}
+.hd{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.top{display:flex;align-items:center;gap:28px;flex-wrap:wrap;justify-content:center}
+.top img{width:340px;max-width:100%;height:auto;mix-blend-mode:multiply}
+.top .t{flex:1 1 360px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:clamp(36px,5.4vw,58px);line-height:1;letter-spacing:-1px}
+.sub{margin:0;font-size:clamp(17px,2.2vw,21px);line-height:1.4}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,440px));justify-content:center;gap:20px}
+.card{background:#F7931A;border:4px solid #14110F;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;flex:none;display:block;border-bottom:4px solid #14110F;background:#FFFFFF}
+.body{padding:22px;display:flex;flex-direction:column;gap:14px;flex:1}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:28px;line-height:1.1}
+.when{margin:0;font-size:19px;line-height:1.4}
+.when b{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:auto}
+.count div{background:#FFFFFF;border:3px solid #14110F;border-radius:12px;padding:10px 4px;text-align:center}
+.count strong{display:block;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.8rem;font-variant-numeric:tabular-nums;line-height:1}
+.count span{font-size:.8rem}
+.live{text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;padding:12px 0}
+.btn{display:block;text-align:center;text-decoration:none;background:#FFFFFF;color:#14110F;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;padding:13px 16px;border:3px solid #14110F;border-radius:999px}
+.btn:hover,.btn:focus-visible{background:#14110F;color:#FFFFFF;outline:none}
+.empty{border:4px solid #14110F;border-radius:18px;background:#FFE3C2;text-align:center;padding:36px 16px;font-size:20px}
+.end{background:#F7931A;border:4px solid #14110F;border-radius:18px;padding:22px 20px;text-align:center}
+.end .q{white-space:nowrap;font-size:22px}
+.copy{text-align:center;font-size:14px}
+@media (max-width:640px){.wrap{padding:20px 16px 28px;gap:22px}.body{padding:18px}.end{padding:18px 8px}}
+ .card[style*="#14110F"]{color:#FFFFFF}.card[style*="#14110F"] .book,.card[style*="#14110F"] .lnk,.card[style*="#14110F"] .btn{color:#14110F}.card[style*="#14110F"] .lnk:hover,.card[style*="#14110F"] .btn:hover{background:#F7931A;color:#14110F}.post[style*="#14110F"]{color:#FFFFFF}.post[style*="#14110F"]:hover{color:#14110F}.top .t{text-align:center;align-items:center}</style></head><body><script src="/menu.js"></script><main class="wrap">
+<div class="top"><div class="t"><h1 class="hd">EVENTS</h1><p class="sub">Details and booking information for our upcoming events.</p></div></div>
+
+<div class="grid" id="events" aria-live="off"></div>
+
+<div class="end"><div class="q hd">Individuals, not institutions, hold the keys to their economic destiny.</div></div>
+<div class="copy">© 2026 by BSEBTC</div>
+</main>
+
+<script>
+/* ============ EDIT YOUR EVENTS HERE ============
+   start: date and time in ISO format. Use +00:00 for winter (GMT)
+          and +01:00 for summer (BST), e.g. 2027-06-12T18:30:00+01:00
+   image: any image address (Satlantis event cover works)
+   url:   the event's Satlantis page (where "Buy tickets" goes)
+   Past events disappear automatically. */
+var EVENTS = [
+  {
+    title: "Bury Town vs Real Bedford Bitcoin Meet-up",
+    start: "2027-01-30T11:00:00+00:00",
+    image: "https://img.satlantis.io/1t9ps7tplaxwuhukq2p266qvvu9cqszgdc8gcd5s0f0t4xfwcsf0s0qxy9g-1789805663622-bury-town-v-real-bedford-square.jpg?width=960",
+    url: "https://www.satlantis.io/events/1002779/bury-town-vs-real-bedford-bitcoin-meet-up"
+  }
+];
+/* =============================================== */
+
+var root = document.getElementById("events");
+var dFmt = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"long",day:"numeric",month:"long",year:"numeric"});
+var tFmt = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit"});
+
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function pad(n){return n<10?"0"+n:""+n}
+
+var upcoming = EVENTS.map(function(e){e.t=new Date(e.start);return e})
+  .filter(function(e){return e.t.getTime()>Date.now()})
+  .sort(function(a,b){return a.t-b.t});
+
+if(!upcoming.length){
+  root.innerHTML='<p class="empty hd">No upcoming events right now. Check back soon.</p>';
+}else{
+  root.innerHTML=upcoming.map(function(e,i){
+    return '<article class="card">'+
+      '<img src="'+esc(e.image)+'" alt="'+esc(e.title)+'" width="960" height="960">'+
+      '<div class="body">'+
+        '<h2>'+esc(e.title)+'</h2>'+
+        '<p class="when"><b>'+dFmt.format(e.t)+'</b><br>'+tFmt.format(e.t)+'</p>'+
+        '<div class="count" data-i="'+i+'">'+
+          '<div><strong>--</strong><span>days</span></div><div><strong>--</strong><span>hours</span></div>'+
+          '<div><strong>--</strong><span>mins</span></div><div><strong>--</strong><span>secs</span></div>'+
+        '</div>'+
+        '<a class="btn" href="'+esc(e.url)+'" target="_blank" rel="noopener">Buy tickets</a>'+
+      '</div></article>';
+  }).join("");
+
+  var boxes=[].slice.call(root.querySelectorAll(".count"));
+  var tick=function(){
+    boxes.forEach(function(el){
+      var ms=upcoming[+el.dataset.i].t-Date.now();
+      if(ms<=0){el.outerHTML='<div class="live">Happening now</div>';return}
+      var s=Math.floor(ms/1000),v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+      var n=el.querySelectorAll("strong");
+      for(var k=0;k<4;k++)n[k].textContent=k?pad(v[k]):v[k];
+    });
+  };
+  tick();setInterval(tick,1000);
+}
+</script>
+<script>
+/* Shrinks the closing sentence just enough to stay on one line at any width */
+(function(){function fit(){var q=document.querySelector('.end .q');if(!q)return;var b=q.parentElement,cs=getComputedStyle(b);
+q.style.fontSize='22px';var avail=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);var w=q.scrollWidth;
+q.style.fontSize=Math.max(6,Math.min(22,22*avail/w))+'px';}
+fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);})();
+</script>
+</body></html>
